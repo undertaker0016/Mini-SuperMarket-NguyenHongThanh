@@ -1,0 +1,6 @@
+@Mini_SuperMarket_NguyenHongThanh_HostAddress = http://localhost:5118
+
+GET {{Mini_SuperMarket_NguyenHongThanh_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
