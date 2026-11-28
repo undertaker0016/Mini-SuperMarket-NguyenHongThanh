@@ -81,7 +81,7 @@ Mini-SuperMarket-hotensinhvien/
 └── README.md                           # Tài liệu mô tả dự án
 
 
-Họ tên sinh viên: [Điền tên của bạn vào đây]
+Họ tên sinh viên: Nguyễn Hồng Thanh
 Mã sinh viên: 2124110220
 Lớp học phần: CCQ2411G
 
