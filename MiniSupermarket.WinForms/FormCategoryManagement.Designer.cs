@@ -35,17 +35,18 @@
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Location = new Point(287, 59);
+            lblTitle.Location = new Point(328, 79);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(134, 15);
+            lblTitle.Size = new Size(165, 20);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "QUẢN LÝ NHÓM HÀNG";
             // 
             // txtId
             // 
-            txtId.Location = new Point(183, 84);
+            txtId.Location = new Point(209, 112);
+            txtId.Margin = new Padding(3, 4, 3, 4);
             txtId.Name = "txtId";
-            txtId.Size = new Size(100, 23);
+            txtId.Size = new Size(114, 27);
             txtId.TabIndex = 1;
             txtId.Text = "Mã nhóm hàng";
             txtId.TextChanged += txtId_TextChanged;
@@ -53,85 +54,95 @@
             // dgvCategories
             // 
             dgvCategories.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvCategories.Location = new Point(144, 233);
+            dgvCategories.Location = new Point(114, 290);
+            dgvCategories.Margin = new Padding(3, 4, 3, 4);
             dgvCategories.Name = "dgvCategories";
-            dgvCategories.Size = new Size(240, 150);
+            dgvCategories.RowHeadersWidth = 51;
+            dgvCategories.Size = new Size(489, 191);
             dgvCategories.TabIndex = 2;
             // 
             // txtCategoryName
             // 
-            txtCategoryName.Location = new Point(321, 83);
+            txtCategoryName.Location = new Point(367, 111);
+            txtCategoryName.Margin = new Padding(3, 4, 3, 4);
             txtCategoryName.Name = "txtCategoryName";
-            txtCategoryName.Size = new Size(100, 23);
+            txtCategoryName.Size = new Size(114, 27);
             txtCategoryName.TabIndex = 3;
             txtCategoryName.Text = "Tên nhóm hàng";
             // 
             // txtDescription
             // 
-            txtDescription.Location = new Point(183, 133);
+            txtDescription.Location = new Point(209, 177);
+            txtDescription.Margin = new Padding(3, 4, 3, 4);
             txtDescription.Name = "txtDescription";
-            txtDescription.Size = new Size(100, 23);
+            txtDescription.Size = new Size(114, 27);
             txtDescription.TabIndex = 3;
             txtDescription.Text = "Mô tả";
             // 
             // txtKeyword
             // 
-            txtKeyword.Location = new Point(183, 189);
+            txtKeyword.Location = new Point(209, 252);
+            txtKeyword.Margin = new Padding(3, 4, 3, 4);
             txtKeyword.Name = "txtKeyword";
-            txtKeyword.Size = new Size(124, 23);
+            txtKeyword.Size = new Size(141, 27);
             txtKeyword.TabIndex = 3;
             txtKeyword.Text = "Tìm kiếm nhóm hàng";
             // 
             // btnLoad
             // 
-            btnLoad.Location = new Point(183, 160);
+            btnLoad.Location = new Point(209, 213);
+            btnLoad.Margin = new Padding(3, 4, 3, 4);
             btnLoad.Name = "btnLoad";
-            btnLoad.Size = new Size(75, 23);
+            btnLoad.Size = new Size(86, 31);
             btnLoad.TabIndex = 4;
             btnLoad.Text = "Tải dữ liệu";
             btnLoad.UseVisualStyleBackColor = true;
             // 
             // btnAdd
             // 
-            btnAdd.Location = new Point(264, 160);
+            btnAdd.Location = new Point(302, 213);
+            btnAdd.Margin = new Padding(3, 4, 3, 4);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(75, 23);
+            btnAdd.Size = new Size(86, 31);
             btnAdd.TabIndex = 4;
             btnAdd.Text = "Thêm";
             btnAdd.UseVisualStyleBackColor = true;
             // 
             // btnUpdate
             // 
-            btnUpdate.Location = new Point(346, 160);
+            btnUpdate.Location = new Point(395, 213);
+            btnUpdate.Margin = new Padding(3, 4, 3, 4);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(75, 23);
+            btnUpdate.Size = new Size(86, 31);
             btnUpdate.TabIndex = 4;
             btnUpdate.Text = "Sửa";
             btnUpdate.UseVisualStyleBackColor = true;
             // 
             // btnDelete
             // 
-            btnDelete.Location = new Point(427, 160);
+            btnDelete.Location = new Point(488, 213);
+            btnDelete.Margin = new Padding(3, 4, 3, 4);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(75, 23);
+            btnDelete.Size = new Size(86, 31);
             btnDelete.TabIndex = 4;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(346, 188);
+            btnSearch.Location = new Point(395, 251);
+            btnSearch.Margin = new Padding(3, 4, 3, 4);
             btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(75, 23);
+            btnSearch.Size = new Size(86, 31);
             btnSearch.TabIndex = 4;
             btnSearch.Text = "Tìm kiếm";
             btnSearch.UseVisualStyleBackColor = true;
             // 
             // FormCategoryManagement
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(914, 600);
             Controls.Add(btnSearch);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
@@ -143,6 +154,7 @@
             Controls.Add(dgvCategories);
             Controls.Add(txtId);
             Controls.Add(lblTitle);
+            Margin = new Padding(3, 4, 3, 4);
             Name = "FormCategoryManagement";
             Text = "FormCategoryManagement";
             Load += FormCategoryManagement_Load;
