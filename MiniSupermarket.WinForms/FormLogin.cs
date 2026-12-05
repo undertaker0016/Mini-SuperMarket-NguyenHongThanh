@@ -63,7 +63,9 @@ namespace MiniSupermarket.WinForms
                 if (await ApiClientService.LoginAsync(username, password))
                 {
                     MessageBox.Show($"Ðãng nh?p thành công v?i quy?n: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    using var mainForm = new FormCategoryManagement();
+                    using Form mainForm = SessionManager.CurrentRole == "Admin"
+                        ? new FormAdminDashboard()
+                        : new FormCategoryManagement();
                     Hide();
                     mainForm.ShowDialog();
                     Close();

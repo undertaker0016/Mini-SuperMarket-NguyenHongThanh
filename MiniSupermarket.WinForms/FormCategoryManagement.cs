@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
@@ -52,12 +53,48 @@ namespace MiniSupermarket.WinForms
                 customerForm.ShowDialog();
             };
             Controls.Add(btnCustomers);
+
+            var btnAdminDashboard = new Button
+            {
+                Text = "Dashboard Admin",
+                Location = new Point(660, 160),
+                Size = new Size(140, 23),
+                Visible = SessionManager.CurrentRole == "Admin"
+            };
+            btnAdminDashboard.Click += async (sender, e) => await LoadAdminDashboardAsync();
+            Controls.Add(btnAdminDashboard);
         }
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             await LoadDataAsync();
+        }
+
+        private async Task LoadAdminDashboardAsync()
+        {
+            try
+            {
+                using var client = GetAuthenticatedClient();
+                using var response = await client.GetAsync("categories/admin-dashboard");
+                response.EnsureSuccessStatusCode();
+                using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                MessageBox.Show(
+                    document.RootElement.GetProperty("message").GetString(),
+                    "Dashboard Admin",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không thể tải Dashboard Admin: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Hàm dùng chung: Gọi API GET lấy danh sách và đổ lên DataGridView
