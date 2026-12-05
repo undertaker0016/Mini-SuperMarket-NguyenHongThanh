@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Net.Http.Headers;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -12,10 +13,23 @@ namespace MiniSupermarket.WinForms
 {
     public class FormCustomerManagement : Form
     {
-        private static readonly HttpClient client = new HttpClient
+        private Button btnDelete = new();
+
+        private HttpClient GetAuthenticatedClient()
         {
-            BaseAddress = new Uri("https://localhost:7100/api/")
-        };
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7123/api/")
+            };
+
+            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            }
+
+            return client;
+        }
 
         private DataGridView dgvCustomers = new();
         private TextBox txtCustomerId = new();
@@ -106,7 +120,7 @@ namespace MiniSupermarket.WinForms
             Button btnLoad = CreateButton("TẢI DỮ LIỆU", 15, Color.SteelBlue);
             Button btnAdd = CreateButton("THÊM", 140, Color.SeaGreen);
             Button btnUpdate = CreateButton("CẬP NHẬT", 265, Color.DarkOrange);
-            Button btnDelete = CreateButton("XÓA", 390, Color.Firebrick);
+            btnDelete = CreateButton("XÓA", 390, Color.Firebrick);
             Button btnClear = CreateButton("LÀM MỚI", 515, Color.Gray);
 
             grpAction.Controls.AddRange(new Control[]
@@ -175,7 +189,17 @@ namespace MiniSupermarket.WinForms
             dgvCustomers.CellClick += DgvCustomers_CellClick;
             Controls.Add(dgvCustomers);
 
-            Load += async (s, e) => await LoadCustomersAsync();
+            Load += async (s, e) =>
+            {
+                if (SessionManager.CurrentRole != "Admin")
+                {
+                    btnDelete.Enabled = false;
+                    btnDelete.Text = "Xóa (Chỉ Admin)";
+                }
+
+                Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+                await LoadCustomersAsync();
+            };
         }
 
         private void AddLabel(
@@ -225,6 +249,7 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
+                using var client = GetAuthenticatedClient();
                 var data =
                     await client.GetFromJsonAsync<List<CustomerDto>>(
                         "customers");
@@ -308,6 +333,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                using var client = GetAuthenticatedClient();
                 var response = await client.PostAsJsonAsync(
                     "customers", customer);
 
@@ -359,6 +385,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                using var client = GetAuthenticatedClient();
                 var response = await client.PutAsJsonAsync(
                     $"customers/{id}", customer);
 
@@ -400,6 +427,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                using var client = GetAuthenticatedClient();
                 var response = await client.DeleteAsync(
                     $"customers/{id}");
 
@@ -435,6 +463,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                using var client = GetAuthenticatedClient();
                 string url = "customers/search?keyword=" +
                     Uri.EscapeDataString(keyword);
 
