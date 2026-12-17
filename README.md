@@ -19,6 +19,7 @@ Dự án được tổ chức theo mô hình Client - Server gồm 2 project đ�
 
 - **Ngôn ngữ lập trình:** C# (.NET 8.0).
 - **Backend:** ASP.NET Core Web API, Controllers, In-Memory Data, LINQ.
+**Cơ sở dữ liệu:** MySQL chạy qua Laragon (Port `3306`, user `root`, mật khẩu trống), `Pomelo.EntityFrameworkCore.MySql`.
 - **Frontend:** Windows Forms App (.NET 8.0), HttpClient, System.Net.Http.Json.
 - **Bảo mật:** JWT (JSON Web Token), JWT Bearer Authentication, Authorization.
 - **Kiểm tra dữ liệu:** Data Annotations, ModelState.
@@ -130,6 +131,7 @@ MiniSupermarket/
 - `[RegularExpression]`: Kiểm tra định dạng số điện thoại.
 - `[Range]`: Giới hạn giá trị điểm tích lũy.
 
+
 Sử dụng `[ApiController]` để tự động kiểm tra ModelState và trả về `400 BadRequest` khi dữ liệu không hợp lệ.
 
 **5. Tích hợp đăng nhập và quản lý phiên trên WinForms**
@@ -141,6 +143,24 @@ Sử dụng `[ApiController]` để tự động kiểm tra ModelState và trả
 - Phân quyền giao diện: Tài khoản Cashier không được thao tác nút Xóa khách hàng.
 
 ---
+
+### 4.3. Buổi 3 – Tích hợp Cơ sở dữ liệu MySQL (Laragon) và Entity Framework Core (Code-First)
+
+**1. Thiết kế lược đồ 6 bảng quan hệ cho Siêu thị Mini Rau sạch Đà Lạt Farm**
+
+- `Categories`: Danh mục nhóm hàng nông sản (15 nhóm hàng đặc trưng Đà Lạt).
+- `Products`: Danh sách mặt hàng rau củ, trái cây, đặc sản Đà Lạt liên kết khóa ngoại `CategoryId` (15 sản phẩm mẫu).
+- `Customers`: Khách hàng thân thiết, điểm tích lũy và hạng thẻ (15 khách hàng mẫu).
+- `Employees`: Nhân viên thu ngân, quản lý và kho (15 nhân viên mẫu).
+- `Invoices`: Hóa đơn bán hàng tại quầy POS liên kết `CustomerId` và `EmployeeId` (15 hóa đơn mẫu).
+- `InvoiceDetails`: Chi tiết từng dòng hàng hóa trong hóa đơn POS liên kết `InvoiceId` và `ProductId` (15 chi tiết hóa đơn mẫu).
+
+**2. Chuyển đổi từ In-Memory sang MySQL và EF Core Migrations**
+
+- Cấu hình chuỗi kết nối MySQL (Laragon – cổng `3306`) trong `appsettings.json` và đăng ký `SupermarketDbContext` với `Pomelo.EntityFrameworkCore.MySql` trong `Program.cs`.
+- Nạp sẵn dữ liệu mẫu (`HasData`) 15 bản ghi cho mỗi bảng trong `SupermarketDbContext.cs`.
+- Khởi tạo migration (`Add-Migration`) và tạo database `NguyenHongThanh_DaLatFarmDb` trên MySQL (`Update-Database`).
+- Chuyển đổi `CategoriesController` và `CustomersController` sang truy vấn bất đồng bộ (`async/await`, `AsNoTracking()`) và kiểm thử CRUD, tìm kiếm, lưu trữ bền vững qua Swagger UI và WinForms.
 
 ## 🔐 5. Tài khoản đăng nhập và kiểm thử
 
@@ -192,7 +212,7 @@ Bearer <JWT_Token>
 
 ---
 
-## 🌐 6. Cấu hình kết nối API
+## 🌐 6. Cấu hình kết nối API và CSDL
 
 API sử dụng địa chỉ:
 

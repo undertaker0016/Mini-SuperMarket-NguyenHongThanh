@@ -1,10 +1,15 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MiniSupermarket.API.Data;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ===============================
+// 1. JWT CONFIGURATION
+// ===============================
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
     ?? "SupermarketSecretKeyDoAnMonHoc2026SecureString!!";
 
@@ -18,16 +23,45 @@ builder.Services.AddAuthentication(options =>
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(jwtSecret)),
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtSecret)
+        ),
         ValidateIssuer = false,
         ValidateAudience = false
     };
 });
 
+// ===============================
+// // ===============================
+// 2. DATABASE - MYSQL (LARAGON)
+// ===============================
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Không tìm thấy ConnectionStrings:DefaultConnection trong appsettings.json"
+    );
+
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+// ===============================
+// 3. CONTROLLERS
+// ===============================
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
+// ===============================
+// 4. SWAGGER + JWT
+// ===============================
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Mini Supermarket API - Đà Lạt Farm",
+        Version = "v1",
+        Description = "API quản lý siêu thị mini rau sạch Đà Lạt Farm"
+    });
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -37,6 +71,7 @@ builder.Services.AddSwaggerGen(options =>
         In = ParameterLocation.Header,
         Description = "Nhập JWT token nhận được từ api/auth/login."
     });
+
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
@@ -53,17 +88,22 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+// ===============================
+// 5. BUILD APPLICATION
+// ===============================
 var app = builder.Build();
 
-// Cấu hình sử dụng Swagger ở môi trường phát triển
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI(); // Bắt buộc phải có dòng này để bật giao diện web
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
+
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
 app.Run();

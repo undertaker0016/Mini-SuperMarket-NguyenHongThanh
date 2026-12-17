@@ -197,7 +197,7 @@ namespace MiniSupermarket.WinForms
                     btnDelete.Text = "Xóa (Chỉ Admin)";
                 }
 
-                Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+                Text = "Quản lý Khách hàng - Rau sạch Đà Lạt Farm";
                 await LoadCustomersAsync();
             };
         }

@@ -29,6 +29,7 @@
             btnUpdate = new Button();
             btnDelete = new Button();
             btnSearch = new Button();
+            btnClear = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
             // 
@@ -46,9 +47,10 @@
             txtId.Location = new Point(209, 112);
             txtId.Margin = new Padding(3, 4, 3, 4);
             txtId.Name = "txtId";
+            txtId.PlaceholderText = "Mã nhóm hàng";
+            txtId.ReadOnly = true;
             txtId.Size = new Size(114, 27);
             txtId.TabIndex = 1;
-            txtId.Text = "Mã nhóm hàng";
             txtId.TextChanged += txtId_TextChanged;
             // 
             // dgvCategories
@@ -84,9 +86,9 @@
             txtKeyword.Location = new Point(209, 252);
             txtKeyword.Margin = new Padding(3, 4, 3, 4);
             txtKeyword.Name = "txtKeyword";
+            txtKeyword.PlaceholderText = "Tìm kiếm nhóm hàng";
             txtKeyword.Size = new Size(141, 27);
             txtKeyword.TabIndex = 3;
-            txtKeyword.Text = "Tìm kiếm nhóm hàng";
             // 
             // btnLoad
             // 
@@ -138,6 +140,16 @@
             btnSearch.Text = "Tìm kiếm";
             btnSearch.UseVisualStyleBackColor = true;
             // 
+            // btnClear
+            // 
+            btnClear.Location = new Point(488, 251);
+            btnClear.Margin = new Padding(3, 4, 3, 4);
+            btnClear.Name = "btnClear";
+            btnClear.Size = new Size(86, 31);
+            btnClear.TabIndex = 5;
+            btnClear.Text = "Làm mới";
+            btnClear.UseVisualStyleBackColor = true;
+            // 
             // FormCategoryManagement
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -147,6 +159,7 @@
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
             Controls.Add(btnAdd);
+            Controls.Add(btnClear);
             Controls.Add(btnLoad);
             Controls.Add(txtKeyword);
             Controls.Add(txtDescription);
@@ -156,7 +169,7 @@
             Controls.Add(lblTitle);
             Margin = new Padding(3, 4, 3, 4);
             Name = "FormCategoryManagement";
-            Text = "FormCategoryManagement";
+            Text = "Quản lý Danh mục Hàng hóa - Rau sạch Đà Lạt Farm";
             Load += FormCategoryManagement_Load;
             ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
             ResumeLayout(false);
@@ -176,5 +189,6 @@
             private Button btnUpdate;
             private Button btnDelete;
             private Button btnSearch;
+            private Button btnClear;
         }
     }

@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
@@ -27,9 +28,6 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
 
-            // Kết nối sự kiện Form
-            this.Load += FormCategoryManagement_Load;
-
             // Kết nối sự kiện DataGridView
             dgvCategories.CellClick += dgvCategories_CellClick;
 
@@ -39,12 +37,26 @@ namespace MiniSupermarket.WinForms
             btnUpdate.Click += btnUpdate_Click;
             btnDelete.Click += btnDelete_Click;
             btnSearch.Click += btnSearch_Click;
+            btnClear.Click += (sender, e) => ClearInputs();
+            txtKeyword.KeyDown += async (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    await SearchCategoriesAsync();
+                    e.SuppressKeyPress = true;
+                }
+            };
 
             var btnCustomers = new Button
             {
                 Text = "Quản lý khách hàng",
-                Location = new Point(520, 160),
-                Size = new Size(130, 23)
+                Location = new Point(760, 15),
+                Size = new Size(150, 40),
+                BackColor = Color.SteelBlue,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Cursor = Cursors.Hand
             };
             btnCustomers.Click += (sender, e) =>
             {
@@ -52,12 +64,53 @@ namespace MiniSupermarket.WinForms
                 customerForm.ShowDialog();
             };
             Controls.Add(btnCustomers);
+
+            var btnAdminDashboard = new Button
+            {
+                Text = "Dashboard Admin",
+                Location = new Point(920, 15),
+                Size = new Size(160, 40),
+                Visible = SessionManager.CurrentRole == "Admin"
+            };
+            btnAdminDashboard.BackColor = Color.DarkBlue;
+            btnAdminDashboard.ForeColor = Color.White;
+            btnAdminDashboard.FlatStyle = FlatStyle.Flat;
+            btnAdminDashboard.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnAdminDashboard.Cursor = Cursors.Hand;
+            btnAdminDashboard.Click += async (sender, e) => await LoadAdminDashboardAsync();
+            Controls.Add(btnAdminDashboard);
         }
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             await LoadDataAsync();
+        }
+
+        private async Task LoadAdminDashboardAsync()
+        {
+            try
+            {
+                using var client = GetAuthenticatedClient();
+                using var response = await client.GetAsync("categories/admin-dashboard");
+                response.EnsureSuccessStatusCode();
+                using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                MessageBox.Show(
+                    document.RootElement.GetProperty("message").GetString(),
+                    "Dashboard Admin",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không thể tải Dashboard Admin: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Hàm dùng chung: Gọi API GET lấy danh sách và đổ lên DataGridView
@@ -176,6 +229,11 @@ namespace MiniSupermarket.WinForms
 
         // Nút TÌM KIẾM (SEARCH): Gọi API lọc danh mục theo từ khóa Query String
         private async void btnSearch_Click(object sender, EventArgs e)
+        {
+            await SearchCategoriesAsync();
+        }
+
+        private async Task SearchCategoriesAsync()
         {
             string keyword = txtKeyword.Text.Trim();
             if (string.IsNullOrEmpty(keyword))
