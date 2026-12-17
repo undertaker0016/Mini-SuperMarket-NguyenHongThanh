@@ -28,9 +28,6 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
 
-            // Kết nối sự kiện Form
-            this.Load += FormCategoryManagement_Load;
-
             // Kết nối sự kiện DataGridView
             dgvCategories.CellClick += dgvCategories_CellClick;
 
@@ -40,12 +37,26 @@ namespace MiniSupermarket.WinForms
             btnUpdate.Click += btnUpdate_Click;
             btnDelete.Click += btnDelete_Click;
             btnSearch.Click += btnSearch_Click;
+            btnClear.Click += (sender, e) => ClearInputs();
+            txtKeyword.KeyDown += async (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    await SearchCategoriesAsync();
+                    e.SuppressKeyPress = true;
+                }
+            };
 
             var btnCustomers = new Button
             {
                 Text = "Quản lý khách hàng",
-                Location = new Point(520, 160),
-                Size = new Size(130, 23)
+                Location = new Point(760, 15),
+                Size = new Size(150, 40),
+                BackColor = Color.SteelBlue,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Cursor = Cursors.Hand
             };
             btnCustomers.Click += (sender, e) =>
             {
@@ -57,10 +68,15 @@ namespace MiniSupermarket.WinForms
             var btnAdminDashboard = new Button
             {
                 Text = "Dashboard Admin",
-                Location = new Point(660, 160),
-                Size = new Size(140, 23),
+                Location = new Point(920, 15),
+                Size = new Size(160, 40),
                 Visible = SessionManager.CurrentRole == "Admin"
             };
+            btnAdminDashboard.BackColor = Color.DarkBlue;
+            btnAdminDashboard.ForeColor = Color.White;
+            btnAdminDashboard.FlatStyle = FlatStyle.Flat;
+            btnAdminDashboard.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnAdminDashboard.Cursor = Cursors.Hand;
             btnAdminDashboard.Click += async (sender, e) => await LoadAdminDashboardAsync();
             Controls.Add(btnAdminDashboard);
         }
@@ -213,6 +229,11 @@ namespace MiniSupermarket.WinForms
 
         // Nút TÌM KIẾM (SEARCH): Gọi API lọc danh mục theo từ khóa Query String
         private async void btnSearch_Click(object sender, EventArgs e)
+        {
+            await SearchCategoriesAsync();
+        }
+
+        private async Task SearchCategoriesAsync()
         {
             string keyword = txtKeyword.Text.Trim();
             if (string.IsNullOrEmpty(keyword))
