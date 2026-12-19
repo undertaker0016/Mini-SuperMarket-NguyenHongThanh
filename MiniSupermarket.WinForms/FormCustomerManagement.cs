@@ -1,10 +1,7 @@
-﻿
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Net.Http.Headers;
-using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -13,153 +10,42 @@ namespace MiniSupermarket.WinForms
 {
     public class FormCustomerManagement : Form
     {
-        private Button btnDelete = new();
-
-        private HttpClient GetAuthenticatedClient()
-        {
-            var client = new HttpClient
-            {
-                BaseAddress = new Uri("https://localhost:7123/api/")
-            };
-
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
-        }
-
-        private DataGridView dgvCustomers = new();
-        private TextBox txtCustomerId = new();
-        private TextBox txtCustomerName = new();
-        private TextBox txtPhoneNumber = new();
-        private TextBox txtAddress = new();
-        private TextBox txtRewardPoints = new();
-        private TextBox txtKeyword = new();
-        private ComboBox cboMembershipRank = new();
+        private readonly DataGridView dgvCustomers = new();
+        private readonly TextBox txtCustomerId = new();
+        private readonly TextBox txtCustomerName = new();
+        private readonly TextBox txtPhoneNumber = new();
+        private readonly TextBox txtAddress = new();
+        private readonly TextBox txtRewardPoints = new();
+        private readonly TextBox txtKeyword = new();
+        private readonly ComboBox cboMembershipRank = new();
+        private readonly Button btnDelete = UiTheme.MakeButton("Xóa", UiTheme.Danger, 38);
 
         public FormCustomerManagement()
         {
-            BuildUI();
+            BuildUi();
         }
 
-        // ================= GIAO DIỆN =================
-
-        private void BuildUI()
+        private void BuildUi()
         {
-            Text = "QUẢN LÝ KHÁCH HÀNG MINI SUPERMARKET";
-            Size = new Size(1100, 720);
-            StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.WhiteSmoke;
+            Text = "Quản lý Khách hàng - Rau sạch Đà Lạt Farm";
+            BackColor = UiTheme.PageBg;
             Font = new Font("Segoe UI", 10);
+            Padding = new Padding(14);
 
-            Label title = new Label
+            // Thanh tìm kiếm trên cùng
+            var topCard = new Panel
             {
-                Text = "QUẢN LÝ KHÁCH HÀNG THÂN THIẾT",
-                Font = new Font("Segoe UI", 20, FontStyle.Bold),
-                ForeColor = Color.DarkBlue,
-                Location = new Point(250, 15),
-                Size = new Size(650, 40)
-            };
-            Controls.Add(title);
-
-            GroupBox grpInfo = new GroupBox
-            {
-                Text = "THÔNG TIN KHÁCH HÀNG",
-                Location = new Point(20, 65),
-                Size = new Size(1040, 210)
-            };
-            Controls.Add(grpInfo);
-
-            AddLabel(grpInfo, "Mã khách hàng:", 20, 35);
-            txtCustomerId = AddTextBox(grpInfo, 150, 32, 230);
-            txtCustomerId.ReadOnly = true;
-
-            AddLabel(grpInfo, "Họ và tên:", 20, 80);
-            txtCustomerName = AddTextBox(grpInfo, 150, 77, 230);
-
-            AddLabel(grpInfo, "Số điện thoại:", 20, 125);
-            txtPhoneNumber = AddTextBox(grpInfo, 150, 122, 230);
-
-            AddLabel(grpInfo, "Địa chỉ:", 430, 35);
-            txtAddress = AddTextBox(grpInfo, 560, 32, 300);
-
-            AddLabel(grpInfo, "Điểm tích lũy:", 430, 80);
-            txtRewardPoints = AddTextBox(grpInfo, 560, 77, 300);
-            txtRewardPoints.Text = "0";
-
-            AddLabel(grpInfo, "Hạng thành viên:", 430, 125);
-
-            cboMembershipRank = new ComboBox
-            {
-                Location = new Point(560, 122),
-                Size = new Size(300, 30),
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Dock = DockStyle.Top,
+                Height = 56,
+                BackColor = UiTheme.CardBg,
+                Padding = new Padding(12, 11, 12, 10)
             };
 
-            cboMembershipRank.Items.AddRange(new object[]
-            {
-                "Chuẩn", "Bạc", "Vàng", "Bạch Kim"
-            });
-
-            cboMembershipRank.SelectedIndex = 0;
-            grpInfo.Controls.Add(cboMembershipRank);
-
-            // NÚT CHỨC NĂNG
-
-            GroupBox grpAction = new GroupBox
-            {
-                Text = "CHỨC NĂNG",
-                Location = new Point(20, 285),
-                Size = new Size(1040, 85)
-            };
-            Controls.Add(grpAction);
-
-            Button btnLoad = CreateButton("TẢI DỮ LIỆU", 15, Color.SteelBlue);
-            Button btnAdd = CreateButton("THÊM", 140, Color.SeaGreen);
-            Button btnUpdate = CreateButton("CẬP NHẬT", 265, Color.DarkOrange);
-            btnDelete = CreateButton("XÓA", 390, Color.Firebrick);
-            Button btnClear = CreateButton("LÀM MỚI", 515, Color.Gray);
-
-            grpAction.Controls.AddRange(new Control[]
-            {
-                btnLoad, btnAdd, btnUpdate, btnDelete, btnClear
-            });
-
-            btnLoad.Click += async (s, e) => await LoadCustomersAsync();
-            btnAdd.Click += async (s, e) => await AddCustomerAsync();
-            btnUpdate.Click += async (s, e) => await UpdateCustomerAsync();
-            btnDelete.Click += async (s, e) => await DeleteCustomerAsync();
-            btnClear.Click += (s, e) => ClearInputs();
-
-            // TÌM KIẾM
-
-            Controls.Add(new Label
-            {
-                Text = "Tìm theo tên hoặc SĐT:",
-                Location = new Point(25, 390),
-                Size = new Size(180, 30)
-            });
-
-            txtKeyword = new TextBox
-            {
-                Location = new Point(205, 387),
-                Size = new Size(300, 30)
-            };
-            Controls.Add(txtKeyword);
-
-            Button btnSearch = CreateButton(
-                "TÌM KIẾM", 520, Color.DarkBlue);
-
-            btnSearch.Location = new Point(520, 385);
-            Controls.Add(btnSearch);
-
-            btnSearch.Click += async (s, e) =>
-                await SearchCustomersAsync();
-
-            txtKeyword.KeyDown += async (s, e) =>
+            var topFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+            txtKeyword.Width = 260;
+            txtKeyword.PlaceholderText = "🔍 Tìm theo tên hoặc SĐT...";
+            txtKeyword.Margin = new Padding(0, 3, 10, 0);
+            txtKeyword.KeyDown += async (_, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
                 {
@@ -168,293 +54,278 @@ namespace MiniSupermarket.WinForms
                 }
             };
 
-            // BẢNG DỮ LIỆU
+            var btnSearch = UiTheme.MakeButton("Tìm kiếm", UiTheme.Info, 32);
+            btnSearch.Width = 100; btnSearch.Margin = new Padding(0, 0, 8, 0);
+            btnSearch.Click += async (_, _) => await SearchCustomersAsync();
 
-            dgvCustomers = new DataGridView
+            var btnLoad = UiTheme.MakeButton("Tải lại", UiTheme.Neutral, 32);
+            btnLoad.Width = 90; btnLoad.Margin = new Padding(0, 0, 8, 0);
+            btnLoad.Click += async (_, _) => { txtKeyword.Clear(); await LoadCustomersAsync(); };
+
+            var btnClear = UiTheme.MakeButton("Làm mới", UiTheme.Warning, 32);
+            btnClear.Width = 95;
+            btnClear.Click += (_, _) => ClearInputs();
+
+            topFlow.Controls.AddRange(new Control[] { txtKeyword, btnSearch, btnLoad, btnClear });
+            topCard.Controls.Add(topFlow);
+
+            var topGap = new Panel { Dock = DockStyle.Top, Height = 12, BackColor = UiTheme.PageBg };
+
+            // Panel nhập liệu bên phải
+            var rightPanel = new Panel
             {
-                Location = new Point(20, 430),
-                Size = new Size(1040, 230),
-                BackgroundColor = Color.White,
-                AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill,
-                SelectionMode =
-                    DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                RowHeadersVisible = false,
-                AutoGenerateColumns = true
+                Dock = DockStyle.Right,
+                Width = 340,
+                BackColor = UiTheme.CardBg,
+                AutoScroll = true,
+                Padding = new Padding(16)
             };
 
-            dgvCustomers.CellClick += DgvCustomers_CellClick;
-            Controls.Add(dgvCustomers);
+            var formTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                ColumnCount = 1,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            formTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
-            Load += async (s, e) =>
+            formTable.Controls.Add(new Label
+            {
+                Text = "THÔNG TIN KHÁCH HÀNG",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = UiTheme.Primary,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 6)
+            });
+
+            txtCustomerId.ReadOnly = true;
+            txtCustomerId.BackColor = Color.FromArgb(242, 245, 243);
+            AddField(formTable, "Mã khách hàng:", txtCustomerId);
+            AddField(formTable, "Họ và tên:", txtCustomerName);
+            AddField(formTable, "Số điện thoại:", txtPhoneNumber);
+            AddField(formTable, "Địa chỉ:", txtAddress);
+
+            txtRewardPoints.Text = "0";
+            AddField(formTable, "Điểm tích lũy:", txtRewardPoints);
+
+            cboMembershipRank.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMembershipRank.Items.AddRange(new object[] { "Chuẩn", "Bạc", "Vàng", "Bạch Kim" });
+            cboMembershipRank.SelectedIndex = 0;
+            AddField(formTable, "Hạng thành viên:", cboMembershipRank);
+
+            var btnRow = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                ColumnCount = 3,
+                Height = 44,
+                Margin = new Padding(0, 14, 0, 0)
+            };
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+
+            var btnAdd = UiTheme.MakeButton("Thêm", UiTheme.Primary, 38);
+            btnAdd.Dock = DockStyle.Fill; btnAdd.Margin = new Padding(0, 0, 4, 0);
+            btnAdd.Click += async (_, _) => await AddCustomerAsync();
+
+            var btnUpdate = UiTheme.MakeButton("Sửa", UiTheme.Info, 38);
+            btnUpdate.Dock = DockStyle.Fill; btnUpdate.Margin = new Padding(2, 0, 2, 0);
+            btnUpdate.Click += async (_, _) => await UpdateCustomerAsync();
+
+            btnDelete.Dock = DockStyle.Fill; btnDelete.Margin = new Padding(4, 0, 0, 0);
+            btnDelete.Click += async (_, _) => await DeleteCustomerAsync();
+
+            btnRow.Controls.Add(btnAdd, 0, 0);
+            btnRow.Controls.Add(btnUpdate, 1, 0);
+            btnRow.Controls.Add(btnDelete, 2, 0);
+            formTable.Controls.Add(btnRow);
+
+            rightPanel.Controls.Add(formTable);
+
+            var spacer = new Panel { Dock = DockStyle.Right, Width = 12, BackColor = UiTheme.PageBg };
+
+            // Bảng dữ liệu bọc trong Card trắng
+            var gridCard = new Panel { Dock = DockStyle.Fill, BackColor = UiTheme.CardBg, Padding = new Padding(1) };
+            UiTheme.StyleGrid(dgvCustomers);
+            dgvCustomers.Dock = DockStyle.Fill;
+            dgvCustomers.CellClick += DgvCustomers_CellClick;
+            gridCard.Controls.Add(dgvCustomers);
+
+            Controls.Add(gridCard);
+            Controls.Add(spacer);
+            Controls.Add(rightPanel);
+            Controls.Add(topGap);
+            Controls.Add(topCard);
+
+            Load += async (_, _) =>
             {
                 if (SessionManager.CurrentRole != "Admin")
                 {
                     btnDelete.Enabled = false;
-                    btnDelete.Text = "Xóa (Chỉ Admin)";
+                    btnDelete.Text = "Xóa";
+                    btnDelete.BackColor = UiTheme.Neutral;
                 }
-
-                Text = "Quản lý Khách hàng - Rau sạch Đà Lạt Farm";
                 await LoadCustomersAsync();
             };
         }
 
-        private void AddLabel(
-            Control parent, string text, int x, int y)
+        private static void AddField(TableLayoutPanel table, string label, Control ctrl)
         {
-            parent.Controls.Add(new Label
-            {
-                Text = text,
-                Location = new Point(x, y),
-                Size = new Size(125, 30),
-                Font = new Font("Segoe UI", 9, FontStyle.Bold)
-            });
+            table.Controls.Add(UiTheme.MakeFieldLabel(label));
+            ctrl.Dock = DockStyle.Fill;
+            ctrl.Margin = new Padding(0, 0, 0, 2);
+            table.Controls.Add(ctrl);
         }
-
-        private TextBox AddTextBox(
-            Control parent, int x, int y, int width)
-        {
-            TextBox txt = new TextBox
-            {
-                Location = new Point(x, y),
-                Size = new Size(width, 30)
-            };
-
-            parent.Controls.Add(txt);
-            return txt;
-        }
-
-        private Button CreateButton(
-            string text, int x, Color color)
-        {
-            return new Button
-            {
-                Text = text,
-                Location = new Point(x, 25),
-                Size = new Size(115, 40),
-                BackColor = color,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-        }
-
-        // ================= LOAD =================
 
         private async Task LoadCustomersAsync()
         {
             try
             {
-                using var client = GetAuthenticatedClient();
-                var data =
-                    await client.GetFromJsonAsync<List<CustomerDto>>(
-                        "customers");
-
+                var data = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>("customers");
                 dgvCustomers.DataSource = data ?? new List<CustomerDto>();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối API: " + ex.Message);
+                MessageBox.Show("Lỗi kết nối API: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // ================= CHỌN KHÁCH HÀNG =================
-
-        private void DgvCustomers_CellClick(
-            object? sender, DataGridViewCellEventArgs e)
+        private void DgvCustomers_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
-
             var row = dgvCustomers.Rows[e.RowIndex];
-
-            txtCustomerId.Text =
-                row.Cells["CustomerId"].Value?.ToString() ?? "";
-
-            txtCustomerName.Text =
-                row.Cells["CustomerName"].Value?.ToString() ?? "";
-
-            txtPhoneNumber.Text =
-                row.Cells["PhoneNumber"].Value?.ToString() ?? "";
-
-            txtAddress.Text =
-                row.Cells["Address"].Value?.ToString() ?? "";
-
-            txtRewardPoints.Text =
-                row.Cells["RewardPoints"].Value?.ToString() ?? "0";
-
-            cboMembershipRank.Text =
-                row.Cells["MembershipRank"].Value?.ToString() ?? "Chuẩn";
+            txtCustomerId.Text = row.Cells["CustomerId"].Value?.ToString() ?? "";
+            txtCustomerName.Text = row.Cells["CustomerName"].Value?.ToString() ?? "";
+            txtPhoneNumber.Text = row.Cells["PhoneNumber"].Value?.ToString() ?? "";
+            txtAddress.Text = row.Cells["Address"].Value?.ToString() ?? "";
+            txtRewardPoints.Text = row.Cells["RewardPoints"].Value?.ToString() ?? "0";
+            cboMembershipRank.Text = row.Cells["MembershipRank"].Value?.ToString() ?? "Chuẩn";
         }
-
-        // ================= KIỂM TRA =================
 
         private bool ValidateInput()
         {
             if (string.IsNullOrWhiteSpace(txtCustomerName.Text))
             {
-                MessageBox.Show("Vui lòng nhập tên khách hàng!");
+                MessageBox.Show("Vui lòng nhập tên khách hàng!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-
             if (string.IsNullOrWhiteSpace(txtPhoneNumber.Text))
             {
-                MessageBox.Show("Vui lòng nhập số điện thoại!");
+                MessageBox.Show("Vui lòng nhập số điện thoại!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-
-            if (!int.TryParse(txtRewardPoints.Text, out int points)
-                || points < 0)
+            if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0)
             {
-                MessageBox.Show("Điểm tích lũy không hợp lệ!");
+                MessageBox.Show("Điểm tích lũy không hợp lệ!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-
             return true;
         }
-
-        // ================= THÊM =================
 
         private async Task AddCustomerAsync()
         {
             if (!ValidateInput()) return;
-
-            var customer = new
-            {
-                CustomerName = txtCustomerName.Text.Trim(),
-                PhoneNumber = txtPhoneNumber.Text.Trim(),
-                Address = txtAddress.Text.Trim(),
-                RewardPoints = int.Parse(txtRewardPoints.Text),
-                MembershipRank = cboMembershipRank.Text
-            };
-
             try
             {
-                using var client = GetAuthenticatedClient();
-                var response = await client.PostAsJsonAsync(
-                    "customers", customer);
+                var response = await ApiClientService.Client.PostAsJsonAsync("customers", new
+                {
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    PhoneNumber = txtPhoneNumber.Text.Trim(),
+                    Address = txtAddress.Text.Trim(),
+                    RewardPoints = int.Parse(txtRewardPoints.Text),
+                    MembershipRank = cboMembershipRank.Text
+                });
 
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Thêm khách hàng thành công!");
+                    MessageBox.Show("Thêm khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadCustomersAsync();
                     ClearInputs();
                 }
-                else if ((int)response.StatusCode == 409
-                      || (int)response.StatusCode == 400)
-                {
-                    string error = await response.Content.ReadAsStringAsync();
-                    MessageBox.Show("Không thể thêm khách hàng: " + error);
-                }
                 else
                 {
-                    MessageBox.Show("Thêm thất bại: " +
-                        await response.Content.ReadAsStringAsync());
+                    MessageBox.Show("Không thể thêm khách hàng: " + await response.Content.ReadAsStringAsync(), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        // ================= SỬA =================
 
         private async Task UpdateCustomerAsync()
         {
             if (!int.TryParse(txtCustomerId.Text, out int id))
             {
-                MessageBox.Show("Vui lòng chọn khách hàng cần sửa!");
+                MessageBox.Show("Vui lòng chọn khách hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
             if (!ValidateInput()) return;
-
-            var customer = new
-            {
-                CustomerId = id,
-                CustomerName = txtCustomerName.Text.Trim(),
-                PhoneNumber = txtPhoneNumber.Text.Trim(),
-                Address = txtAddress.Text.Trim(),
-                RewardPoints = int.Parse(txtRewardPoints.Text),
-                MembershipRank = cboMembershipRank.Text
-            };
 
             try
             {
-                using var client = GetAuthenticatedClient();
-                var response = await client.PutAsJsonAsync(
-                    $"customers/{id}", customer);
+                var response = await ApiClientService.Client.PutAsJsonAsync($"customers/{id}", new
+                {
+                    CustomerId = id,
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    PhoneNumber = txtPhoneNumber.Text.Trim(),
+                    Address = txtAddress.Text.Trim(),
+                    RewardPoints = int.Parse(txtRewardPoints.Text),
+                    MembershipRank = cboMembershipRank.Text
+                });
 
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Cập nhật thành công!");
+                    MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadCustomersAsync();
                     ClearInputs();
                 }
                 else
                 {
-                    MessageBox.Show("Cập nhật thất bại: " +
-                        await response.Content.ReadAsStringAsync());
+                    MessageBox.Show("Cập nhật thất bại: " + await response.Content.ReadAsStringAsync(), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        // ================= XÓA =================
 
         private async Task DeleteCustomerAsync()
         {
             if (!int.TryParse(txtCustomerId.Text, out int id))
             {
-                MessageBox.Show("Vui lòng chọn khách hàng cần xóa!");
+                MessageBox.Show("Vui lòng chọn khách hàng cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            var confirm = MessageBox.Show(
-                $"Bạn có chắc muốn xóa khách hàng ID = {id}?",
-                "Xác nhận",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirm != DialogResult.Yes) return;
+            if (MessageBox.Show($"Bạn có chắc muốn xóa khách hàng ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
 
             try
             {
-                using var client = GetAuthenticatedClient();
-                var response = await client.DeleteAsync(
-                    $"customers/{id}");
-
+                var response = await ApiClientService.Client.DeleteAsync($"customers/{id}");
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Xóa thành công!");
+                    MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadCustomersAsync();
                     ClearInputs();
                 }
                 else
                 {
-                    MessageBox.Show("Xóa thất bại: " +
-                        await response.Content.ReadAsStringAsync());
+                    MessageBox.Show("Xóa thất bại: " + await response.Content.ReadAsStringAsync(), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        // ================= TÌM KIẾM =================
 
         private async Task SearchCustomersAsync()
         {
             string keyword = txtKeyword.Text.Trim();
-
             if (string.IsNullOrWhiteSpace(keyword))
             {
                 await LoadCustomersAsync();
@@ -463,23 +334,15 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
-                string url = "customers/search?keyword=" +
-                    Uri.EscapeDataString(keyword);
-
-                var result =
-                    await client.GetFromJsonAsync<List<CustomerDto>>(url);
-
-                dgvCustomers.DataSource =
-                    result ?? new List<CustomerDto>();
+                var result = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>(
+                    $"customers/search?keyword={Uri.EscapeDataString(keyword)}");
+                dgvCustomers.DataSource = result ?? new List<CustomerDto>();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi tìm kiếm: " + ex.Message);
+                MessageBox.Show("Lỗi tìm kiếm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        // ================= LÀM MỚI =================
 
         private void ClearInputs()
         {
@@ -493,13 +356,11 @@ namespace MiniSupermarket.WinForms
         }
     }
 
-    // ================= DTO =================
-
     public class CustomerDto
     {
         public int CustomerId { get; set; }
-        public string CustomerName { get; set; } = "";
-        public string PhoneNumber { get; set; } = "";
+        public string CustomerName { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
         public string? Address { get; set; }
         public int RewardPoints { get; set; }
         public string MembershipRank { get; set; } = "Chuẩn";
