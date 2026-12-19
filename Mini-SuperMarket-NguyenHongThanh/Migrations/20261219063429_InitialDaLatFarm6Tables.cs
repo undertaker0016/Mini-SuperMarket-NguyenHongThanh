@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Mini_SuperMarket_NguyenHongThanh.Migrations
 {
     /// <inheritdoc />
-    public partial class UpdateDiaChiFull6Bang : Migration
+    public partial class InitialDaLatFarm6Tables : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -57,23 +57,24 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "Employees",
+                name: "Users",
                 columns: table => new
                 {
-                    EmployeeId = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    FullName = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
                     Username = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Password = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    FullName = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Role = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    PhoneNumber = table.Column<string>(type: "varchar(15)", maxLength: 15, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    IsActive = table.Column<bool>(type: "tinyint(1)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Employees", x => x.EmployeeId);
+                    table.PrimaryKey("PK_Users", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -86,10 +87,6 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                     Barcode = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ProductName = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Unit = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Origin = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     StockQuantity = table.Column<int>(type: "int", nullable: false),
@@ -108,60 +105,53 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "Invoices",
+                name: "Orders",
                 columns: table => new
                 {
-                    InvoiceId = table.Column<int>(type: "int", nullable: false)
+                    OrderId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    InvoiceCode = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
+                    OrderCode = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PaymentMethod = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                    CashierUsername = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    CustomerId = table.Column<int>(type: "int", nullable: true),
-                    EmployeeId = table.Column<int>(type: "int", nullable: false)
+                    CustomerId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Invoices", x => x.InvoiceId);
+                    table.PrimaryKey("PK_Orders", x => x.OrderId);
                     table.ForeignKey(
-                        name: "FK_Invoices_Customers_CustomerId",
+                        name: "FK_Orders_Customers_CustomerId",
                         column: x => x.CustomerId,
                         principalTable: "Customers",
                         principalColumn: "CustomerId");
-                    table.ForeignKey(
-                        name: "FK_Invoices_Employees_EmployeeId",
-                        column: x => x.EmployeeId,
-                        principalTable: "Employees",
-                        principalColumn: "EmployeeId",
-                        onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "InvoiceDetails",
+                name: "OrderDetails",
                 columns: table => new
                 {
-                    InvoiceDetailId = table.Column<int>(type: "int", nullable: false)
+                    OrderDetailId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    InvoiceId = table.Column<int>(type: "int", nullable: false),
+                    OrderId = table.Column<int>(type: "int", nullable: false),
                     ProductId = table.Column<int>(type: "int", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
                     UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    SubTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
+                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_InvoiceDetails", x => x.InvoiceDetailId);
+                    table.PrimaryKey("PK_OrderDetails", x => x.OrderDetailId);
                     table.ForeignKey(
-                        name: "FK_InvoiceDetails_Invoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalTable: "Invoices",
-                        principalColumn: "InvoiceId",
+                        name: "FK_OrderDetails_Orders_OrderId",
+                        column: x => x.OrderId,
+                        principalTable: "Orders",
+                        principalColumn: "OrderId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_InvoiceDetails_Products_ProductId",
+                        name: "FK_OrderDetails_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "ProductId",
@@ -214,112 +204,63 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Employees",
-                columns: new[] { "EmployeeId", "FullName", "PhoneNumber", "Role", "Username" },
+                table: "Users",
+                columns: new[] { "Id", "FullName", "IsActive", "Password", "Role", "Username" },
                 values: new object[,]
                 {
-                    { 1, "Nguyễn Hồng Thanh", "0901000001", "Admin", "admin" },
-                    { 2, "Trần Minh Thư", "0901000002", "Cashier", "cashier" },
-                    { 3, "Lê Hoàng Nam", "0901000003", "Cashier", "cashier02" },
-                    { 4, "Phạm Ngọc Ánh", "0901000004", "Cashier", "cashier03" },
-                    { 5, "Võ Tấn Phát", "0901000005", "Warehouse", "kho01" },
-                    { 6, "Đặng Thùy Trang", "0901000006", "Cashier", "cashier04" },
-                    { 7, "Bùi Quốc Bảo", "0901000007", "Warehouse", "kho02" },
-                    { 8, "Hoàng Yến Nhi", "0901000008", "Cashier", "cashier05" },
-                    { 9, "Đỗ Thành Công", "0901000009", "Admin", "manager01" },
-                    { 10, "Ngô Bảo Trân", "0901000010", "Cashier", "cashier06" },
-                    { 11, "Dương Gia Kiệt", "0901000011", "Warehouse", "kho03" },
-                    { 12, "Lý Mỹ Duyên", "0901000012", "Cashier", "cashier07" },
-                    { 13, "Trịnh Hữu Nghĩa", "0901000013", "Cashier", "cashier08" },
-                    { 14, "Phan Thanh Trúc", "0901000014", "Cashier", "cashier09" },
-                    { 15, "Vũ Đình Khôi", "0901000015", "Warehouse", "kho04" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Invoices",
-                columns: new[] { "InvoiceId", "CreatedAt", "CustomerId", "EmployeeId", "InvoiceCode", "PaymentMethod", "TotalAmount" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2026, 12, 1, 8, 30, 0, 0, DateTimeKind.Unspecified), 1, 2, "HD20261201", "Tiền mặt", 56000m },
-                    { 2, new DateTime(2026, 12, 1, 9, 15, 0, 0, DateTimeKind.Unspecified), 2, 2, "HD20261202", "Chuyển khoản QR", 84000m },
-                    { 3, new DateTime(2026, 12, 2, 10, 5, 0, 0, DateTimeKind.Unspecified), 3, 3, "HD20261203", "Thẻ", 145000m },
-                    { 4, new DateTime(2026, 12, 2, 14, 20, 0, 0, DateTimeKind.Unspecified), 4, 2, "HD20261204", "Chuyển khoản QR", 130000m },
-                    { 5, new DateTime(2026, 12, 3, 16, 45, 0, 0, DateTimeKind.Unspecified), 5, 4, "HD20261205", "Tiền mặt", 50000m },
-                    { 6, new DateTime(2026, 12, 4, 8, 50, 0, 0, DateTimeKind.Unspecified), 6, 2, "HD20261206", "Tiền mặt", 66000m },
-                    { 7, new DateTime(2026, 12, 4, 11, 10, 0, 0, DateTimeKind.Unspecified), 7, 3, "HD20261207", "Chuyển khoản QR", 110000m },
-                    { 8, new DateTime(2026, 12, 5, 15, 30, 0, 0, DateTimeKind.Unspecified), 8, 4, "HD20261208", "Tiền mặt", 64000m },
-                    { 9, new DateTime(2026, 12, 6, 9, 40, 0, 0, DateTimeKind.Unspecified), 9, 2, "HD20261209", "Thẻ", 68000m },
-                    { 10, new DateTime(2026, 12, 7, 17, 0, 0, 0, DateTimeKind.Unspecified), 10, 3, "HD20261210", "Chuyển khoản QR", 68000m },
-                    { 11, new DateTime(2026, 12, 8, 10, 25, 0, 0, DateTimeKind.Unspecified), 11, 2, "HD20261211", "Tiền mặt", 58000m },
-                    { 12, new DateTime(2026, 12, 9, 16, 15, 0, 0, DateTimeKind.Unspecified), 12, 4, "HD20261212", "Chuyển khoản QR", 90000m },
-                    { 13, new DateTime(2026, 12, 10, 8, 10, 0, 0, DateTimeKind.Unspecified), 13, 3, "HD20261213", "Thẻ", 185000m },
-                    { 14, new DateTime(2026, 12, 11, 14, 50, 0, 0, DateTimeKind.Unspecified), 14, 2, "HD20261214", "Chuyển khoản QR", 120000m },
-                    { 15, new DateTime(2026, 12, 12, 9, 5, 0, 0, DateTimeKind.Unspecified), 15, 4, "HD20261215", "Tiền mặt", 150000m }
+                    { 1, "Nguyễn Quản Trị", true, "123456", "Admin", "admin01" },
+                    { 2, "Trần Giám Đốc", true, "123456", "Admin", "admin02" },
+                    { 3, "Lê Thu Ngân", true, "123456", "Cashier", "cashier01" },
+                    { 4, "Phạm Bán Hàng", true, "123456", "Cashier", "cashier02" },
+                    { 5, "Hoàng Thu Ngân", true, "123456", "Cashier", "cashier03" },
+                    { 6, "Vũ Thị Quầy", true, "123456", "Cashier", "cashier04" },
+                    { 7, "Đỗ Bán Lẻ", true, "123456", "Cashier", "cashier05" },
+                    { 8, "Ngô Quản Kho", true, "123456", "Warehouse", "ware01" },
+                    { 9, "Bùi Kiểm Kê", true, "123456", "Warehouse", "ware02" },
+                    { 10, "Dương Thủ Kho", true, "123456", "Warehouse", "ware03" },
+                    { 11, "Lý Nhập Hàng", true, "123456", "Warehouse", "ware04" },
+                    { 12, "Đặng Hỗ Trợ", true, "123456", "Admin", "admin_backup" },
+                    { 13, "Hồ Ca Chiều", true, "123456", "Cashier", "cashier06" },
+                    { 14, "Trương Vận Chuyển", true, "123456", "Warehouse", "ware05" },
+                    { 15, "Mai Giám Sát", true, "123456", "Admin", "supervisor" }
                 });
 
             migrationBuilder.InsertData(
                 table: "Products",
-                columns: new[] { "ProductId", "Barcode", "CategoryId", "Origin", "Price", "ProductName", "StockQuantity", "Unit" },
+                columns: new[] { "ProductId", "Barcode", "CategoryId", "Price", "ProductName", "StockQuantity" },
                 values: new object[,]
                 {
-                    { 1, "8936001001", 6, "Số 18 Đường Lang Biang, Phường Lang Biang - Đà Lạt, Tỉnh Lâm Đồng", 28000m, "Xà lách Lolo Xanh thủy canh", 45, "Túi 500g" },
-                    { 2, "8936001002", 7, "Số 45 Đường 2 Tháng 4, Xã Đơn Dương, Tỉnh Lâm Đồng", 42000m, "Cà chua Beef hữu cơ", 60, "Kg" },
-                    { 3, "8936001003", 3, "Số 112 Đường Tự Phước, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng", 145000m, "Dâu tây giống Nhật loại 1", 20, "Hộp 500g" },
-                    { 4, "8936001004", 5, "Số 24 Đường Trần Quốc Toản, Phường Xuân Hương - Đà Lạt, Tỉnh Lâm Đồng", 65000m, "Trà túi lọc Atisô Đà Lạt", 35, "Hộp" },
-                    { 5, "8936001005", 1, "Số 78 Đường Hùng Vương, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng", 25000m, "Cải bó xôi (Rau bina) hữu cơ", 50, "Túi 300g" },
-                    { 6, "8936001006", 2, "Số 156 Quốc lộ 20, Xã Đức Trọng, Tỉnh Lâm Đồng", 22000m, "Cà rốt baby Đà Lạt", 70, "Túi 500g" },
-                    { 7, "8936001007", 3, "Số 89 Đường Trần Phú, Phường Bảo Lộc, Tỉnh Lâm Đồng", 55000m, "Bơ Booth 7 sáp dẻo", 40, "Kg" },
-                    { 8, "8936001008", 4, "Số 34 Đường Hoàng Văn Thụ, Phường Cam Ly - Đà Lạt, Tỉnh Lâm Đồng", 32000m, "Nấm đùi gà tươi Đà Lạt", 38, "Khay 300g" },
-                    { 9, "8936001009", 7, "Số 67 Đường Thống Nhất, Xã Đơn Dương, Tỉnh Lâm Đồng", 68000m, "Ớt chuông đỏ vàng hữu cơ", 30, "Kg" },
-                    { 10, "8936001010", 8, "Số 92 Đường Xô Viết Nghệ Tĩnh, Phường Lang Biang - Đà Lạt, Tỉnh Lâm Đồng", 34000m, "Súp lơ xanh (Bông cải xanh)", 42, "Cái 500g" },
-                    { 11, "8936001011", 9, "Số 51 Đường Phù Đổng Thiên Vương, Phường Lâm Viên - Đà Lạt, Tỉnh Lâm Đồng", 29000m, "Cần tây hữu cơ ép nước", 48, "Bó 500g" },
-                    { 12, "8936001012", 10, "Số 19 Tỉnh lộ 725, Phường Cam Ly - Đà Lạt, Tỉnh Lâm Đồng", 30000m, "Khoai lang mật Tà Nung", 85, "Kg" },
-                    { 13, "8936001013", 11, "Số 210 Đường Phát Chi, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng", 185000m, "Hồng treo gió Cầu Đất", 25, "Hộp 500g" },
-                    { 14, "8936001014", 12, "Số 105 Đường Hùng Vương, Xã Di Linh, Tỉnh Lâm Đồng", 120000m, "Mật ong hoa cà phê nguyên chất", 30, "Chai 500ml" },
-                    { 15, "8936001015", 13, "Số 63 Đường Bùi Thị Xuân, Phường Xuân Hương - Đà Lạt, Tỉnh Lâm Đồng", 75000m, "Nước cốt dâu tằm Đà Lạt", 40, "Chai 500ml" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "InvoiceDetails",
-                columns: new[] { "InvoiceDetailId", "InvoiceId", "ProductId", "Quantity", "SubTotal", "UnitPrice" },
-                values: new object[,]
-                {
-                    { 1, 1, 1, 2, 56000m, 28000m },
-                    { 2, 2, 2, 2, 84000m, 42000m },
-                    { 3, 3, 3, 1, 145000m, 145000m },
-                    { 4, 4, 4, 2, 130000m, 65000m },
-                    { 5, 5, 5, 2, 50000m, 25000m },
-                    { 6, 6, 6, 3, 66000m, 22000m },
-                    { 7, 7, 7, 2, 110000m, 55000m },
-                    { 8, 8, 8, 2, 64000m, 32000m },
-                    { 9, 9, 9, 1, 68000m, 68000m },
-                    { 10, 10, 10, 2, 68000m, 34000m },
-                    { 11, 11, 11, 2, 58000m, 29000m },
-                    { 12, 12, 12, 3, 90000m, 30000m },
-                    { 13, 13, 13, 1, 185000m, 185000m },
-                    { 14, 14, 14, 1, 120000m, 120000m },
-                    { 15, 15, 15, 2, 150000m, 75000m }
+                    { 1, "8936001001", 6, 28000m, "Xà lách Lolo Xanh thủy canh (Túi 500g)", 45 },
+                    { 2, "8936001002", 7, 42000m, "Cà chua Beef hữu cơ (Kg)", 60 },
+                    { 3, "8936001003", 3, 145000m, "Dâu tây giống Nhật loại 1 (Hộp 500g)", 20 },
+                    { 4, "8936001004", 5, 65000m, "Trà túi lọc Atisô Đà Lạt (Hộp)", 35 },
+                    { 5, "8936001005", 1, 25000m, "Cải bó xôi (Rau bina) hữu cơ (Túi 300g)", 50 },
+                    { 6, "8936001006", 2, 22000m, "Cà rốt baby Đà Lạt (Túi 500g)", 70 },
+                    { 7, "8936001007", 3, 55000m, "Bơ Booth 7 sáp dẻo (Kg)", 40 },
+                    { 8, "8936001008", 4, 32000m, "Nấm đùi gà tươi Đà Lạt (Khay 300g)", 38 },
+                    { 9, "8936001009", 7, 68000m, "Ớt chuông đỏ vàng hữu cơ (Kg)", 30 },
+                    { 10, "8936001010", 8, 34000m, "Súp lơ xanh (Cái 500g)", 42 },
+                    { 11, "8936001011", 9, 29000m, "Cần tây hữu cơ ép nước (Bó 500g)", 48 },
+                    { 12, "8936001012", 10, 30000m, "Khoai lang mật Tà Nung (Kg)", 85 },
+                    { 13, "8936001013", 11, 185000m, "Hồng treo gió Cầu Đất (Hộp 500g)", 25 },
+                    { 14, "8936001014", 12, 120000m, "Mật ong hoa cà phê nguyên chất (Chai 500ml)", 30 },
+                    { 15, "8936001015", 13, 75000m, "Nước cốt dâu tằm Đà Lạt (Chai 500ml)", 40 }
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvoiceDetails_InvoiceId",
-                table: "InvoiceDetails",
-                column: "InvoiceId");
+                name: "IX_OrderDetails_OrderId",
+                table: "OrderDetails",
+                column: "OrderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvoiceDetails_ProductId",
-                table: "InvoiceDetails",
+                name: "IX_OrderDetails_ProductId",
+                table: "OrderDetails",
                 column: "ProductId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Invoices_CustomerId",
-                table: "Invoices",
+                name: "IX_Orders_CustomerId",
+                table: "Orders",
                 column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoices_EmployeeId",
-                table: "Invoices",
-                column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_CategoryId",
@@ -331,19 +272,19 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "InvoiceDetails");
+                name: "OrderDetails");
 
             migrationBuilder.DropTable(
-                name: "Invoices");
+                name: "Users");
+
+            migrationBuilder.DropTable(
+                name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "Products");
 
             migrationBuilder.DropTable(
                 name: "Customers");
-
-            migrationBuilder.DropTable(
-                name: "Employees");
 
             migrationBuilder.DropTable(
                 name: "Categories");

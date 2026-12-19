@@ -1,5 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MiniSupermarket.API.Data;
 using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -12,26 +14,35 @@ namespace MiniSupermarket.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
+        private readonly SupermarketDbContext _context;
 
-        public AuthController(IConfiguration configuration)
+        public AuthController(IConfiguration configuration, SupermarketDbContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            if (request.Username == "admin" && request.Password == "123456")
-            {
-                return Ok(new { success = true, token = GenerateJwtToken(request.Username, "Admin"), role = "Admin" });
-            }
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == request.Username && u.Password == request.Password);
 
-            if (request.Username == "cashier" && request.Password == "123456")
-            {
-                return Ok(new { success = true, token = GenerateJwtToken(request.Username, "Cashier"), role = "Cashier" });
-            }
+            if (user == null)
+                return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
 
-            return Unauthorized(new { success = false, message = "Sai t�i kho?n ho?c m?t kh?u!" });
+            if (!user.IsActive)
+                return Unauthorized(new { success = false, message = "Tài khoản đã bị khóa!" });
+
+            return Ok(new
+            {
+                success = true,
+                token = GenerateJwtToken(user.Username, user.Role),
+                role = user.Role,
+                username = user.Username,
+                fullName = user.FullName
+            });
         }
 
         private string GenerateJwtToken(string username, string role)
@@ -62,7 +73,6 @@ namespace MiniSupermarket.API.Controllers
     {
         [Required]
         public string Username { get; set; } = string.Empty;
-
         [Required]
         public string Password { get; set; } = string.Empty;
     }

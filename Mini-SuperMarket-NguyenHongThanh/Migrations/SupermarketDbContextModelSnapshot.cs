@@ -308,520 +308,6 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MiniSupermarket.API.Models.Employee", b =>
-                {
-                    b.Property<int>("EmployeeId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("EmployeeId"));
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasMaxLength(15)
-                        .HasColumnType("varchar(15)");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
-
-                    b.HasKey("EmployeeId");
-
-                    b.ToTable("Employees");
-
-                    b.HasData(
-                        new
-                        {
-                            EmployeeId = 1,
-                            FullName = "Nguyễn Hồng Thanh",
-                            PhoneNumber = "0901000001",
-                            Role = "Admin",
-                            Username = "admin"
-                        },
-                        new
-                        {
-                            EmployeeId = 2,
-                            FullName = "Trần Minh Thư",
-                            PhoneNumber = "0901000002",
-                            Role = "Cashier",
-                            Username = "cashier"
-                        },
-                        new
-                        {
-                            EmployeeId = 3,
-                            FullName = "Lê Hoàng Nam",
-                            PhoneNumber = "0901000003",
-                            Role = "Cashier",
-                            Username = "cashier02"
-                        },
-                        new
-                        {
-                            EmployeeId = 4,
-                            FullName = "Phạm Ngọc Ánh",
-                            PhoneNumber = "0901000004",
-                            Role = "Cashier",
-                            Username = "cashier03"
-                        },
-                        new
-                        {
-                            EmployeeId = 5,
-                            FullName = "Võ Tấn Phát",
-                            PhoneNumber = "0901000005",
-                            Role = "Warehouse",
-                            Username = "kho01"
-                        },
-                        new
-                        {
-                            EmployeeId = 6,
-                            FullName = "Đặng Thùy Trang",
-                            PhoneNumber = "0901000006",
-                            Role = "Cashier",
-                            Username = "cashier04"
-                        },
-                        new
-                        {
-                            EmployeeId = 7,
-                            FullName = "Bùi Quốc Bảo",
-                            PhoneNumber = "0901000007",
-                            Role = "Warehouse",
-                            Username = "kho02"
-                        },
-                        new
-                        {
-                            EmployeeId = 8,
-                            FullName = "Hoàng Yến Nhi",
-                            PhoneNumber = "0901000008",
-                            Role = "Cashier",
-                            Username = "cashier05"
-                        },
-                        new
-                        {
-                            EmployeeId = 9,
-                            FullName = "Đỗ Thành Công",
-                            PhoneNumber = "0901000009",
-                            Role = "Admin",
-                            Username = "manager01"
-                        },
-                        new
-                        {
-                            EmployeeId = 10,
-                            FullName = "Ngô Bảo Trân",
-                            PhoneNumber = "0901000010",
-                            Role = "Cashier",
-                            Username = "cashier06"
-                        },
-                        new
-                        {
-                            EmployeeId = 11,
-                            FullName = "Dương Gia Kiệt",
-                            PhoneNumber = "0901000011",
-                            Role = "Warehouse",
-                            Username = "kho03"
-                        },
-                        new
-                        {
-                            EmployeeId = 12,
-                            FullName = "Lý Mỹ Duyên",
-                            PhoneNumber = "0901000012",
-                            Role = "Cashier",
-                            Username = "cashier07"
-                        },
-                        new
-                        {
-                            EmployeeId = 13,
-                            FullName = "Trịnh Hữu Nghĩa",
-                            PhoneNumber = "0901000013",
-                            Role = "Cashier",
-                            Username = "cashier08"
-                        },
-                        new
-                        {
-                            EmployeeId = 14,
-                            FullName = "Phan Thanh Trúc",
-                            PhoneNumber = "0901000014",
-                            Role = "Cashier",
-                            Username = "cashier09"
-                        },
-                        new
-                        {
-                            EmployeeId = 15,
-                            FullName = "Vũ Đình Khôi",
-                            PhoneNumber = "0901000015",
-                            Role = "Warehouse",
-                            Username = "kho04"
-                        });
-                });
-
-            modelBuilder.Entity("MiniSupermarket.API.Models.Invoice", b =>
-                {
-                    b.Property<int>("InvoiceId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InvoiceId"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<int?>("CustomerId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("InvoiceCode")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
-
-                    b.Property<string>("PaymentMethod")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("InvoiceId");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.ToTable("Invoices");
-
-                    b.HasData(
-                        new
-                        {
-                            InvoiceId = 1,
-                            CreatedAt = new DateTime(2026, 12, 1, 8, 30, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 1,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261201",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 56000m
-                        },
-                        new
-                        {
-                            InvoiceId = 2,
-                            CreatedAt = new DateTime(2026, 12, 1, 9, 15, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 2,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261202",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 84000m
-                        },
-                        new
-                        {
-                            InvoiceId = 3,
-                            CreatedAt = new DateTime(2026, 12, 2, 10, 5, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 3,
-                            EmployeeId = 3,
-                            InvoiceCode = "HD20261203",
-                            PaymentMethod = "Thẻ",
-                            TotalAmount = 145000m
-                        },
-                        new
-                        {
-                            InvoiceId = 4,
-                            CreatedAt = new DateTime(2026, 12, 2, 14, 20, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 4,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261204",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 130000m
-                        },
-                        new
-                        {
-                            InvoiceId = 5,
-                            CreatedAt = new DateTime(2026, 12, 3, 16, 45, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 5,
-                            EmployeeId = 4,
-                            InvoiceCode = "HD20261205",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 50000m
-                        },
-                        new
-                        {
-                            InvoiceId = 6,
-                            CreatedAt = new DateTime(2026, 12, 4, 8, 50, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 6,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261206",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 66000m
-                        },
-                        new
-                        {
-                            InvoiceId = 7,
-                            CreatedAt = new DateTime(2026, 12, 4, 11, 10, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 7,
-                            EmployeeId = 3,
-                            InvoiceCode = "HD20261207",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 110000m
-                        },
-                        new
-                        {
-                            InvoiceId = 8,
-                            CreatedAt = new DateTime(2026, 12, 5, 15, 30, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 8,
-                            EmployeeId = 4,
-                            InvoiceCode = "HD20261208",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 64000m
-                        },
-                        new
-                        {
-                            InvoiceId = 9,
-                            CreatedAt = new DateTime(2026, 12, 6, 9, 40, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 9,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261209",
-                            PaymentMethod = "Thẻ",
-                            TotalAmount = 68000m
-                        },
-                        new
-                        {
-                            InvoiceId = 10,
-                            CreatedAt = new DateTime(2026, 12, 7, 17, 0, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 10,
-                            EmployeeId = 3,
-                            InvoiceCode = "HD20261210",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 68000m
-                        },
-                        new
-                        {
-                            InvoiceId = 11,
-                            CreatedAt = new DateTime(2026, 12, 8, 10, 25, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 11,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261211",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 58000m
-                        },
-                        new
-                        {
-                            InvoiceId = 12,
-                            CreatedAt = new DateTime(2026, 12, 9, 16, 15, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 12,
-                            EmployeeId = 4,
-                            InvoiceCode = "HD20261212",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 90000m
-                        },
-                        new
-                        {
-                            InvoiceId = 13,
-                            CreatedAt = new DateTime(2026, 12, 10, 8, 10, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 13,
-                            EmployeeId = 3,
-                            InvoiceCode = "HD20261213",
-                            PaymentMethod = "Thẻ",
-                            TotalAmount = 185000m
-                        },
-                        new
-                        {
-                            InvoiceId = 14,
-                            CreatedAt = new DateTime(2026, 12, 11, 14, 50, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 14,
-                            EmployeeId = 2,
-                            InvoiceCode = "HD20261214",
-                            PaymentMethod = "Chuyển khoản QR",
-                            TotalAmount = 120000m
-                        },
-                        new
-                        {
-                            InvoiceId = 15,
-                            CreatedAt = new DateTime(2026, 12, 12, 9, 5, 0, 0, DateTimeKind.Unspecified),
-                            CustomerId = 15,
-                            EmployeeId = 4,
-                            InvoiceCode = "HD20261215",
-                            PaymentMethod = "Tiền mặt",
-                            TotalAmount = 150000m
-                        });
-                });
-
-            modelBuilder.Entity("MiniSupermarket.API.Models.InvoiceDetail", b =>
-                {
-                    b.Property<int>("InvoiceDetailId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InvoiceDetailId"));
-
-                    b.Property<int>("InvoiceId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("SubTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("InvoiceDetailId");
-
-                    b.HasIndex("InvoiceId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("InvoiceDetails");
-
-                    b.HasData(
-                        new
-                        {
-                            InvoiceDetailId = 1,
-                            InvoiceId = 1,
-                            ProductId = 1,
-                            Quantity = 2,
-                            SubTotal = 56000m,
-                            UnitPrice = 28000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 2,
-                            InvoiceId = 2,
-                            ProductId = 2,
-                            Quantity = 2,
-                            SubTotal = 84000m,
-                            UnitPrice = 42000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 3,
-                            InvoiceId = 3,
-                            ProductId = 3,
-                            Quantity = 1,
-                            SubTotal = 145000m,
-                            UnitPrice = 145000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 4,
-                            InvoiceId = 4,
-                            ProductId = 4,
-                            Quantity = 2,
-                            SubTotal = 130000m,
-                            UnitPrice = 65000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 5,
-                            InvoiceId = 5,
-                            ProductId = 5,
-                            Quantity = 2,
-                            SubTotal = 50000m,
-                            UnitPrice = 25000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 6,
-                            InvoiceId = 6,
-                            ProductId = 6,
-                            Quantity = 3,
-                            SubTotal = 66000m,
-                            UnitPrice = 22000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 7,
-                            InvoiceId = 7,
-                            ProductId = 7,
-                            Quantity = 2,
-                            SubTotal = 110000m,
-                            UnitPrice = 55000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 8,
-                            InvoiceId = 8,
-                            ProductId = 8,
-                            Quantity = 2,
-                            SubTotal = 64000m,
-                            UnitPrice = 32000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 9,
-                            InvoiceId = 9,
-                            ProductId = 9,
-                            Quantity = 1,
-                            SubTotal = 68000m,
-                            UnitPrice = 68000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 10,
-                            InvoiceId = 10,
-                            ProductId = 10,
-                            Quantity = 2,
-                            SubTotal = 68000m,
-                            UnitPrice = 34000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 11,
-                            InvoiceId = 11,
-                            ProductId = 11,
-                            Quantity = 2,
-                            SubTotal = 58000m,
-                            UnitPrice = 29000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 12,
-                            InvoiceId = 12,
-                            ProductId = 12,
-                            Quantity = 3,
-                            SubTotal = 90000m,
-                            UnitPrice = 30000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 13,
-                            InvoiceId = 13,
-                            ProductId = 13,
-                            Quantity = 1,
-                            SubTotal = 185000m,
-                            UnitPrice = 185000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 14,
-                            InvoiceId = 14,
-                            ProductId = 14,
-                            Quantity = 1,
-                            SubTotal = 120000m,
-                            UnitPrice = 120000m
-                        },
-                        new
-                        {
-                            InvoiceDetailId = 15,
-                            InvoiceId = 15,
-                            ProductId = 15,
-                            Quantity = 2,
-                            SubTotal = 150000m,
-                            UnitPrice = 75000m
-                        });
-                });
-
             modelBuilder.Entity("MiniSupermarket.API.Models.Product", b =>
                 {
                     b.Property<int>("ProductId")
@@ -838,10 +324,6 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Origin")
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -852,11 +334,6 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
 
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
-
-                    b.Property<string>("Unit")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
 
                     b.HasKey("ProductId");
 
@@ -870,202 +347,375 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                             ProductId = 1,
                             Barcode = "8936001001",
                             CategoryId = 6,
-                            Origin = "Số 18 Đường Lang Biang, Phường Lang Biang - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 28000m,
-                            ProductName = "Xà lách Lolo Xanh thủy canh",
-                            StockQuantity = 45,
-                            Unit = "Túi 500g"
+                            ProductName = "Xà lách Lolo Xanh thủy canh (Túi 500g)",
+                            StockQuantity = 45
                         },
                         new
                         {
                             ProductId = 2,
                             Barcode = "8936001002",
                             CategoryId = 7,
-                            Origin = "Số 45 Đường 2 Tháng 4, Xã Đơn Dương, Tỉnh Lâm Đồng",
                             Price = 42000m,
-                            ProductName = "Cà chua Beef hữu cơ",
-                            StockQuantity = 60,
-                            Unit = "Kg"
+                            ProductName = "Cà chua Beef hữu cơ (Kg)",
+                            StockQuantity = 60
                         },
                         new
                         {
                             ProductId = 3,
                             Barcode = "8936001003",
                             CategoryId = 3,
-                            Origin = "Số 112 Đường Tự Phước, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 145000m,
-                            ProductName = "Dâu tây giống Nhật loại 1",
-                            StockQuantity = 20,
-                            Unit = "Hộp 500g"
+                            ProductName = "Dâu tây giống Nhật loại 1 (Hộp 500g)",
+                            StockQuantity = 20
                         },
                         new
                         {
                             ProductId = 4,
                             Barcode = "8936001004",
                             CategoryId = 5,
-                            Origin = "Số 24 Đường Trần Quốc Toản, Phường Xuân Hương - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 65000m,
-                            ProductName = "Trà túi lọc Atisô Đà Lạt",
-                            StockQuantity = 35,
-                            Unit = "Hộp"
+                            ProductName = "Trà túi lọc Atisô Đà Lạt (Hộp)",
+                            StockQuantity = 35
                         },
                         new
                         {
                             ProductId = 5,
                             Barcode = "8936001005",
                             CategoryId = 1,
-                            Origin = "Số 78 Đường Hùng Vương, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 25000m,
-                            ProductName = "Cải bó xôi (Rau bina) hữu cơ",
-                            StockQuantity = 50,
-                            Unit = "Túi 300g"
+                            ProductName = "Cải bó xôi (Rau bina) hữu cơ (Túi 300g)",
+                            StockQuantity = 50
                         },
                         new
                         {
                             ProductId = 6,
                             Barcode = "8936001006",
                             CategoryId = 2,
-                            Origin = "Số 156 Quốc lộ 20, Xã Đức Trọng, Tỉnh Lâm Đồng",
                             Price = 22000m,
-                            ProductName = "Cà rốt baby Đà Lạt",
-                            StockQuantity = 70,
-                            Unit = "Túi 500g"
+                            ProductName = "Cà rốt baby Đà Lạt (Túi 500g)",
+                            StockQuantity = 70
                         },
                         new
                         {
                             ProductId = 7,
                             Barcode = "8936001007",
                             CategoryId = 3,
-                            Origin = "Số 89 Đường Trần Phú, Phường Bảo Lộc, Tỉnh Lâm Đồng",
                             Price = 55000m,
-                            ProductName = "Bơ Booth 7 sáp dẻo",
-                            StockQuantity = 40,
-                            Unit = "Kg"
+                            ProductName = "Bơ Booth 7 sáp dẻo (Kg)",
+                            StockQuantity = 40
                         },
                         new
                         {
                             ProductId = 8,
                             Barcode = "8936001008",
                             CategoryId = 4,
-                            Origin = "Số 34 Đường Hoàng Văn Thụ, Phường Cam Ly - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 32000m,
-                            ProductName = "Nấm đùi gà tươi Đà Lạt",
-                            StockQuantity = 38,
-                            Unit = "Khay 300g"
+                            ProductName = "Nấm đùi gà tươi Đà Lạt (Khay 300g)",
+                            StockQuantity = 38
                         },
                         new
                         {
                             ProductId = 9,
                             Barcode = "8936001009",
                             CategoryId = 7,
-                            Origin = "Số 67 Đường Thống Nhất, Xã Đơn Dương, Tỉnh Lâm Đồng",
                             Price = 68000m,
-                            ProductName = "Ớt chuông đỏ vàng hữu cơ",
-                            StockQuantity = 30,
-                            Unit = "Kg"
+                            ProductName = "Ớt chuông đỏ vàng hữu cơ (Kg)",
+                            StockQuantity = 30
                         },
                         new
                         {
                             ProductId = 10,
                             Barcode = "8936001010",
                             CategoryId = 8,
-                            Origin = "Số 92 Đường Xô Viết Nghệ Tĩnh, Phường Lang Biang - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 34000m,
-                            ProductName = "Súp lơ xanh (Bông cải xanh)",
-                            StockQuantity = 42,
-                            Unit = "Cái 500g"
+                            ProductName = "Súp lơ xanh (Cái 500g)",
+                            StockQuantity = 42
                         },
                         new
                         {
                             ProductId = 11,
                             Barcode = "8936001011",
                             CategoryId = 9,
-                            Origin = "Số 51 Đường Phù Đổng Thiên Vương, Phường Lâm Viên - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 29000m,
-                            ProductName = "Cần tây hữu cơ ép nước",
-                            StockQuantity = 48,
-                            Unit = "Bó 500g"
+                            ProductName = "Cần tây hữu cơ ép nước (Bó 500g)",
+                            StockQuantity = 48
                         },
                         new
                         {
                             ProductId = 12,
                             Barcode = "8936001012",
                             CategoryId = 10,
-                            Origin = "Số 19 Tỉnh lộ 725, Phường Cam Ly - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 30000m,
-                            ProductName = "Khoai lang mật Tà Nung",
-                            StockQuantity = 85,
-                            Unit = "Kg"
+                            ProductName = "Khoai lang mật Tà Nung (Kg)",
+                            StockQuantity = 85
                         },
                         new
                         {
                             ProductId = 13,
                             Barcode = "8936001013",
                             CategoryId = 11,
-                            Origin = "Số 210 Đường Phát Chi, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 185000m,
-                            ProductName = "Hồng treo gió Cầu Đất",
-                            StockQuantity = 25,
-                            Unit = "Hộp 500g"
+                            ProductName = "Hồng treo gió Cầu Đất (Hộp 500g)",
+                            StockQuantity = 25
                         },
                         new
                         {
                             ProductId = 14,
                             Barcode = "8936001014",
                             CategoryId = 12,
-                            Origin = "Số 105 Đường Hùng Vương, Xã Di Linh, Tỉnh Lâm Đồng",
                             Price = 120000m,
-                            ProductName = "Mật ong hoa cà phê nguyên chất",
-                            StockQuantity = 30,
-                            Unit = "Chai 500ml"
+                            ProductName = "Mật ong hoa cà phê nguyên chất (Chai 500ml)",
+                            StockQuantity = 30
                         },
                         new
                         {
                             ProductId = 15,
                             Barcode = "8936001015",
                             CategoryId = 13,
-                            Origin = "Số 63 Đường Bùi Thị Xuân, Phường Xuân Hương - Đà Lạt, Tỉnh Lâm Đồng",
                             Price = 75000m,
-                            ProductName = "Nước cốt dâu tằm Đà Lạt",
-                            StockQuantity = 40,
-                            Unit = "Chai 500ml"
+                            ProductName = "Nước cốt dâu tằm Đà Lạt (Chai 500ml)",
+                            StockQuantity = 40
                         });
                 });
 
-            modelBuilder.Entity("MiniSupermarket.API.Models.Invoice", b =>
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.Order", b =>
                 {
-                    b.HasOne("MiniSupermarket.API.Models.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId");
+                    b.Property<int>("OrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.HasOne("MiniSupermarket.API.Models.Employee", "Employee")
-                        .WithMany("Invoices")
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("OrderId"));
 
-                    b.Navigation("Customer");
+                    b.Property<string>("CashierUsername")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
-                    b.Navigation("Employee");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OrderCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("MiniSupermarket.API.Models.InvoiceDetail", b =>
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.OrderDetail", b =>
                 {
-                    b.HasOne("MiniSupermarket.API.Models.Invoice", "Invoice")
-                        .WithMany("InvoiceDetails")
-                        .HasForeignKey("InvoiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("OrderDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.HasOne("MiniSupermarket.API.Models.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("OrderDetailId"));
 
-                    b.Navigation("Invoice");
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
 
-                    b.Navigation("Product");
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OrderDetailId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderDetails");
+                });
+
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FullName = "Nguyễn Quản Trị",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Admin",
+                            Username = "admin01"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FullName = "Trần Giám Đốc",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Admin",
+                            Username = "admin02"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FullName = "Lê Thu Ngân",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier01"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FullName = "Phạm Bán Hàng",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier02"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            FullName = "Hoàng Thu Ngân",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier03"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            FullName = "Vũ Thị Quầy",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier04"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            FullName = "Đỗ Bán Lẻ",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier05"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            FullName = "Ngô Quản Kho",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Warehouse",
+                            Username = "ware01"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            FullName = "Bùi Kiểm Kê",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Warehouse",
+                            Username = "ware02"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            FullName = "Dương Thủ Kho",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Warehouse",
+                            Username = "ware03"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            FullName = "Lý Nhập Hàng",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Warehouse",
+                            Username = "ware04"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            FullName = "Đặng Hỗ Trợ",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Admin",
+                            Username = "admin_backup"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            FullName = "Hồ Ca Chiều",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Cashier",
+                            Username = "cashier06"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            FullName = "Trương Vận Chuyển",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Warehouse",
+                            Username = "ware05"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            FullName = "Mai Giám Sát",
+                            IsActive = true,
+                            Password = "123456",
+                            Role = "Admin",
+                            Username = "supervisor"
+                        });
                 });
 
             modelBuilder.Entity("MiniSupermarket.API.Models.Product", b =>
@@ -1079,19 +729,42 @@ namespace Mini_SuperMarket_NguyenHongThanh.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.Order", b =>
+                {
+                    b.HasOne("MiniSupermarket.API.Models.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.OrderDetail", b =>
+                {
+                    b.HasOne("Mini_SuperMarket_NguyenHongThanh.Models.Order", "Order")
+                        .WithMany("OrderDetails")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MiniSupermarket.API.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("MiniSupermarket.API.Models.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("MiniSupermarket.API.Models.Employee", b =>
+            modelBuilder.Entity("Mini_SuperMarket_NguyenHongThanh.Models.Order", b =>
                 {
-                    b.Navigation("Invoices");
-                });
-
-            modelBuilder.Entity("MiniSupermarket.API.Models.Invoice", b =>
-                {
-                    b.Navigation("InvoiceDetails");
+                    b.Navigation("OrderDetails");
                 });
 #pragma warning restore 612, 618
         }

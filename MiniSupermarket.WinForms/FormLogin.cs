@@ -1,3 +1,4 @@
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -11,36 +12,52 @@ namespace MiniSupermarket.WinForms
 
         public FormLogin()
         {
-            Text = "��ng nh?p h? th?ng";
-            Size = new Size(420, 260);
+            Text = "Đăng nhập hệ thống - Đà Lạt Farm";
+            Size = new Size(440, 300);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
+            BackColor = UiTheme.PageBg;
+            Font = new Font("Segoe UI", 10);
 
-            Controls.Add(new Label
+            var banner = new Panel
             {
-                Text = "T�i kho?n:",
-                Location = new Point(35, 40),
-                AutoSize = true
+                Dock = DockStyle.Top,
+                Height = 64,
+                BackColor = UiTheme.SidebarBg
+            };
+            banner.Controls.Add(new Label
+            {
+                Text = "🌿  ĐÀ LẠT FARM POS",
+                Font = new Font("Segoe UI", 15, FontStyle.Bold),
+                ForeColor = Color.White,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
             });
-            txtUser.Location = new Point(145, 36);
-            txtUser.Size = new Size(220, 25);
+            Controls.Add(banner);
+
+            Controls.Add(new Label { Text = "Tài khoản:", Location = new Point(36, 92), AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = UiTheme.TextDark });
+            txtUser.Location = new Point(135, 88);
+            txtUser.Size = new Size(250, 27);
+            txtUser.PlaceholderText = "admin01 / cashier01 / ware01";
             Controls.Add(txtUser);
 
-            Controls.Add(new Label
-            {
-                Text = "M?t kh?u:",
-                Location = new Point(35, 85),
-                AutoSize = true
-            });
-            txtPass.Location = new Point(145, 81);
-            txtPass.Size = new Size(220, 25);
+            Controls.Add(new Label { Text = "Mật khẩu:", Location = new Point(36, 138), AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = UiTheme.TextDark });
+            txtPass.Location = new Point(135, 134);
+            txtPass.Size = new Size(250, 27);
             txtPass.UseSystemPasswordChar = true;
+            txtPass.Text = "123456";
             Controls.Add(txtPass);
 
-            btnLogin.Text = "��ng nh?p h? th?ng";
-            btnLogin.Location = new Point(145, 130);
-            btnLogin.Size = new Size(220, 35);
+            btnLogin.Text = "ĐĂNG NHẬP HỆ THỐNG";
+            btnLogin.Location = new Point(135, 186);
+            btnLogin.Size = new Size(250, 40);
+            btnLogin.BackColor = UiTheme.Primary;
+            btnLogin.ForeColor = Color.White;
+            btnLogin.FlatStyle = FlatStyle.Flat;
+            btnLogin.FlatAppearance.BorderSize = 0;
+            btnLogin.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnLogin.Cursor = Cursors.Hand;
             btnLogin.Click += btnLogin_Click;
             Controls.Add(btnLogin);
 
@@ -54,30 +71,36 @@ namespace MiniSupermarket.WinForms
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Vui l?ng nh?p �?y �? t�i kho?n v� m?t kh?u!", "C?nh b�o", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
+                btnLogin.Enabled = false;
                 if (await ApiClientService.LoginAsync(username, password))
                 {
-                    MessageBox.Show($"��ng nh?p th�nh c�ng v?i quy?n: {SessionManager.CurrentRole}", "Th�ng b�o", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    using Form mainForm = SessionManager.CurrentRole == "Admin"
-                        ? new FormAdminDashboard()
-                        : new FormCategoryManagement();
+                    MessageBox.Show(
+                        $"Xin chào {SessionManager.CurrentFullName}!\nVai trò: {SessionManager.CurrentRole}",
+                        "Đăng nhập thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    using var shell = new FormMainShell();
                     Hide();
-                    mainForm.ShowDialog();
+                    shell.ShowDialog();
                     Close();
                 }
                 else
                 {
-                    MessageBox.Show("Sai t�i kho?n ho?c m?t kh?u!", "��ng nh?p th?t b?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("L?i k?t n?i �?n Server: " + ex.Message, "L?i h? th?ng", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnLogin.Enabled = true;
             }
         }
     }
