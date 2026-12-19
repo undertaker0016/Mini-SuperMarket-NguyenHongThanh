@@ -1,30 +1,30 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MiniSupermarket.API.Models;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MiniSupermarket.API.Models
+namespace Mini_SuperMarket_NguyenHongThanh.Models
 {
-    [Table("InvoiceDetails")]
-    public class InvoiceDetail
+    [Table("OrderDetails")]
+    public class OrderDetail
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int InvoiceDetailId { get; set; }
+        public int OrderDetailId { get; set; }
 
-        public int InvoiceId { get; set; }
-        [ForeignKey("InvoiceId")]
-        public virtual Invoice? Invoice { get; set; }
+        public int OrderId { get; set; }
+        [ForeignKey("OrderId")]
+        public virtual Order? Order { get; set; }
 
         public int ProductId { get; set; }
         [ForeignKey("ProductId")]
         public virtual Product? Product { get; set; }
 
-        [Range(1, 10000, ErrorMessage = "Số lượng phải lớn hơn 0!")]
         public int Quantity { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal UnitPrice { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
-        public decimal SubTotal { get; set; }
+        public decimal TotalPrice { get; set; }
     }
 }
