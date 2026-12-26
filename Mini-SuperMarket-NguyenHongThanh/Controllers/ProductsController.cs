@@ -46,21 +46,35 @@ namespace MiniSupermarket.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Product p)
         {
+            if (p.Price <= 0 || p.StockQuantity < 0 || string.IsNullOrWhiteSpace(p.Barcode) || string.IsNullOrWhiteSpace(p.ProductName))
+                return BadRequest(new { message = "Mã vạch, tên sản phẩm hợp lệ; đơn giá phải > 0 và tồn kho >= 0!" });
+            string barcode = p.Barcode.Trim();
+            if (await _context.Products.AnyAsync(x => x.Barcode == barcode))
+                return Conflict(new { message = $"Mã vạch '{barcode}' đã tồn tại!" });
             p.ProductId = 0;
+            p.Barcode = barcode;
+            p.ProductName = p.ProductName.Trim();
             _context.Products.Add(p);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = p.ProductId }, p);
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Product p)
         {
+            if (p.Price <= 0 || p.StockQuantity < 0 || string.IsNullOrWhiteSpace(p.Barcode) || string.IsNullOrWhiteSpace(p.ProductName))
+                return BadRequest(new { message = "Mã vạch, tên sản phẩm hợp lệ; đơn giá phải > 0 và tồn kho >= 0!" });
             var existing = await _context.Products.FindAsync(id);
             if (existing == null) return NotFound();
-            existing.Barcode = p.Barcode;
-            existing.ProductName = p.ProductName;
+            string barcode = p.Barcode.Trim();
+            if (await _context.Products.AnyAsync(x => x.Barcode == barcode && x.ProductId != id))
+                return Conflict(new { message = $"Mã vạch '{barcode}' đã thuộc sản phẩm khác!" });
+            existing.Barcode = barcode;
+            existing.ProductName = p.ProductName.Trim();
             existing.Price = p.Price;
             existing.StockQuantity = p.StockQuantity;
             existing.CategoryId = p.CategoryId;
