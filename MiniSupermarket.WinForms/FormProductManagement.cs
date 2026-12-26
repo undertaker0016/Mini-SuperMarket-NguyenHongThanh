@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Net.Http.Json;
@@ -19,10 +19,13 @@ namespace MiniSupermarket.WinForms
         private readonly NumericUpDown nudStock = new();
         private readonly ComboBox cboCategory = new();
         private List<ProductDto> _allProducts = new();
+        private readonly bool _readOnly = string.Equals(SessionManager.CurrentRole, "Cashier", StringComparison.OrdinalIgnoreCase);
+        private readonly bool _canDelete = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
 
         public FormProductManagement()
         {
             BuildUi();
+            if (_readOnly) Text = "Tra cứu sản phẩm";
             Load += async (_, _) =>
             {
                 await LoadCategoriesToComboAsync();
@@ -126,13 +129,14 @@ namespace MiniSupermarket.WinForms
             var btnRow = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                ColumnCount = 3,
+                ColumnCount = 4,
                 Height = 44,
                 Margin = new Padding(0, 14, 0, 0)
             };
-            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
 
             var btnAdd = UiTheme.MakeButton("Thêm", UiTheme.Primary, 38);
             btnAdd.Dock = DockStyle.Fill; btnAdd.Margin = new Padding(0, 0, 4, 0);
@@ -146,9 +150,24 @@ namespace MiniSupermarket.WinForms
             btnDelete.Dock = DockStyle.Fill; btnDelete.Margin = new Padding(4, 0, 0, 0);
             btnDelete.Click += btnDelete_Click;
 
+            btnAdd.Enabled = !_readOnly;
+            btnUpdate.Enabled = !_readOnly;
+            btnDelete.Enabled = _canDelete;
+            txtBarcode.ReadOnly = _readOnly;
+            txtProductName.ReadOnly = _readOnly;
+            nudPrice.Enabled = !_readOnly;
+            nudStock.Enabled = !_readOnly;
+            cboCategory.Enabled = !_readOnly;
+            var btnCopyBarcode = UiTheme.MakeButton("Copy mã", UiTheme.Neutral, 38);
+            btnCopyBarcode.Dock = DockStyle.Fill;
+            btnCopyBarcode.Click += (_, _) =>
+            {
+                if (!string.IsNullOrWhiteSpace(txtBarcode.Text)) Clipboard.SetText(txtBarcode.Text);
+            };
             btnRow.Controls.Add(btnAdd, 0, 0);
             btnRow.Controls.Add(btnUpdate, 1, 0);
             btnRow.Controls.Add(btnDelete, 2, 0);
+            btnRow.Controls.Add(btnCopyBarcode, 3, 0);
             formTable.Controls.Add(btnRow);
 
             rightPanel.Controls.Add(formTable);
@@ -159,6 +178,15 @@ namespace MiniSupermarket.WinForms
             var gridCard = new Panel { Dock = DockStyle.Fill, BackColor = UiTheme.CardBg, Padding = new Padding(1) };
             UiTheme.StyleGrid(dgvProducts);
             dgvProducts.Dock = DockStyle.Fill;
+            dgvProducts.AutoGenerateColumns = false;
+            dgvProducts.Columns.Clear();
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Name = "ProductId", FillWeight = 10 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Barcode", HeaderText = "Mã vạch", Name = "Barcode", FillWeight = 18 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductName", HeaderText = "Tên sản phẩm", Name = "ProductName", FillWeight = 30 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Price", HeaderText = "Đơn giá", Name = "Price", FillWeight = 14, DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" } });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "StockQuantity", HeaderText = "Tồn kho", Name = "StockQuantity", FillWeight = 12 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "CategoryId", HeaderText = "Mã nhóm", Name = "CategoryId", FillWeight = 12 });
+            dgvProducts.CellFormatting += dgvProducts_CellFormatting;
             dgvProducts.CellClick += dgvProducts_CellClick;
             gridCard.Controls.Add(dgvProducts);
 
@@ -217,6 +245,15 @@ namespace MiniSupermarket.WinForms
             dgvProducts.DataSource = (cboFilterCategory.SelectedValue is int catId && catId > 0)
                 ? _allProducts.FindAll(p => p.CategoryId == catId)
                 : _allProducts;
+        }
+
+        private void dgvProducts_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvProducts.Columns[e.ColumnIndex].Name == "StockQuantity" && e.Value != null && Convert.ToInt32(e.Value) <= 20)
+            {
+                e.CellStyle!.ForeColor = UiTheme.Danger;
+                e.CellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            }
         }
 
         private void dgvProducts_CellClick(object? sender, DataGridViewCellEventArgs e)

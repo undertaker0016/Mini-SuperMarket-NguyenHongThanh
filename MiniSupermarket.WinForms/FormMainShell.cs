@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -211,7 +211,7 @@ namespace MiniSupermarket.WinForms
                     btnPOS.Visible = true;
                     btnCustomer.Visible = true;
                     btnCategory.Visible = false;
-                    btnProduct.Visible = false;
+                    btnProduct.Visible = true;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     break;
@@ -268,12 +268,15 @@ namespace MiniSupermarket.WinForms
 
         private void btnProduct_Click(object? sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole is not ("Admin" or "Warehouse"))
+            if (SessionManager.CurrentRole is not ("Admin" or "Warehouse" or "Cashier"))
             {
-                MessageBox.Show("Bạn không có quyền quản lý kho hàng!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                MessageBox.Show("Bạn không có quyền xem sản phẩm!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 return;
             }
-            OpenChildForm(new FormProductManagement(), "QUẢN LÝ NÔNG SẢN & TỒN KHO", btnProduct);
+            string title = SessionManager.CurrentRole == "Cashier"
+                ? "TRA CỨU NÔNG SẢN & MÃ VẠCH (CHỈ XEM)"
+                : "QUẢN LÝ NÔNG SẢN & TỒN KHO";
+            OpenChildForm(new FormProductManagement(), title, btnProduct);
         }
 
         private void btnCustomer_Click(object? sender, EventArgs e)

@@ -47,6 +47,7 @@ namespace MiniSupermarket.API.Controllers {
             if (exists)
                 return Conflict(new { message = "Số điện thoại này đã tồn tại trong hệ thống!" });
 
+            newCustomer.CustomerId = 0;
             _context.Customers.Add(newCustomer);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
@@ -57,6 +58,10 @@ namespace MiniSupermarket.API.Controllers {
             var customer = await _context.Customers.FindAsync(id);
             if (customer == null)
                 return NotFound(new { message = "Không tìm thấy khách hàng cần sửa!" });
+
+            bool phoneExists = await _context.Customers.AnyAsync(c => c.PhoneNumber == updateCustomer.PhoneNumber && c.CustomerId != id);
+            if (phoneExists)
+                return Conflict(new { message = "Số điện thoại này đã tồn tại trong hệ thống!" });
 
             customer.CustomerName = updateCustomer.CustomerName;
             customer.PhoneNumber = updateCustomer.PhoneNumber;
